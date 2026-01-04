@@ -1,0 +1,481 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grumobile Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gru-dark: #2C3E50;
+            --gru-darker: #1a252f;
+            --minion-yellow: #F5E050;
+            --danger-red: #ff4757;
+            --safe-green: #2ed573;
+            --action-blue: #3742fa;
+            --bg-light: #f1f2f6;
+            --text-grey: #747d8c;
+            --card-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            padding: 0;
+            color: #2f3542;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--gru-darker), var(--gru-dark));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--minion-yellow);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            border: none;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .role-badge {
+            background: var(--gru-dark);
+            color: var(--minion-yellow);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--minion-yellow);
+        }
+
+        .info-box small { color: var(--text-grey); font-size: 0.75rem; text-transform: uppercase; font-weight: bold;}
+        .info-box div { font-weight: 600; color: var(--gru-dark); font-size: 0.95rem; }
+
+        .salary-box {
+            background: rgba(46, 213, 115, 0.1);
+            padding: 15px 25px;
+            border-radius: 12px;
+            text-align: right;
+            border: 1px solid var(--safe-green);
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+        .btn-red { background: var(--danger-red); color: white; }
+        .btn-blue { background: var(--action-blue); color: white; }
+        .btn-green { background: var(--safe-green); color: white; }
+        .btn-purple { background: #a55eea; color: white; }
+        .btn-dark { background: var(--gru-dark); color: var(--minion-yellow); }
+        .btn-sm { padding: 6px 12px; font-size: 0.75rem; margin-right: 2px; }
+
+        .search-wrapper { display: flex; gap: 10px; margin-bottom: 25px; }
+        .search-input { 
+            flex-grow: 1; 
+            padding: 14px 20px; 
+            border: 2px solid #dfe4ea; 
+            border-radius: 10px; 
+            font-family: inherit; 
+            font-size: 0.95rem; 
+        }
+        .search-input:focus { border-color: var(--action-blue); outline: none; }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 0 0 1px #eee;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 800px;
+        }
+
+        thead tr {
+            background-color: #f1f2f6;
+            color: var(--text-grey);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        th, td { padding: 16px 20px; text-align: left; border-bottom: 1px solid #f1f2f6; vertical-align: middle; }
+        
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .status-active { background-color: rgba(46, 213, 115, 0.15); color: #2ecc71; }
+        .status-holiday { background-color: rgba(255, 165, 2, 0.15); color: #e67e22; }
+        .status-fired { background-color: rgba(255, 71, 87, 0.15); color: #ff4757; }
+
+        .moon-box {
+            background: repeating-linear-gradient(45deg, #2C3E50, #2C3E50 10px, #34495e 10px, #34495e 20px);
+            color: var(--minion-yellow);
+            text-align: center;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border: 4px solid var(--minion-yellow);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .moon-content {
+            background: rgba(0,0,0,0.8);
+            display: inline-block;
+            padding: 20px 40px;
+            border-radius: 12px;
+            border: 1px solid var(--minion-yellow);
+        }
+
+        .moon-btn-link {
+            display: inline-block;
+            background: var(--danger-red);
+            color: white;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-decoration: none;
+            border-radius: 50px;
+            margin-top: 15px;
+            box-shadow: 0 0 25px rgba(255, 71, 87, 0.5);
+            animation: pulse 2s infinite;
+            border: 2px solid white;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(255, 71, 87, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+        }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; }
+        .modal-content { background: white; width: 90%; max-width: 600px; border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: slideDown 0.3s ease; }
+        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .filter-section { margin-bottom: 20px; }
+        .filter-title { font-weight: 700; margin-bottom: 10px; color: var(--gru-dark); display: block; border-bottom: 2px solid var(--minion-yellow); padding-bottom: 5px; }
+        .checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-height: 150px; overflow-y: auto; }
+        .checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
+        .checkbox-item input { width: 16px; height: 16px; accent-color: var(--gru-dark); }
+        
+        .pagination { display: flex; justify-content: center; align-items: center; margin-top: 30px; gap: 15px; }
+        .page-info { font-weight: 600; color: var(--text-grey); background: white; padding: 8px 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span>🍌</span> GRUMOBILE LABS
+        </div>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-red" style="font-size: 0.8rem; padding: 8px 16px;">
+                LOGOUT
+            </button>
+        </form>
+    </nav>
+
+    <div class="container">
+        
+        <div class="card">
+            <div class="profile-header">
+                <div style="flex: 1;">
+                    <span class="role-badge">{{ user.get_role_display }}</span>
+                    <div class="user-welcome">
+                        <h1 style="margin: 0 0 5px 0; color: var(--gru-dark);">Halo, {{ user.first_name }} 👋</h1>
+                    </div>
+                    
+                    <div class="profile-grid">
+                        <div class="info-box"><small>ID NIP</small><div>#{{ user.nip }}</div></div>
+                        <div class="info-box"><small>Departemen</small><div>{{ user.departemen.nama }}</div></div>
+                        <div class="info-box"><small>Misi Aktif</small><div style="color: var(--action-blue);">{{ user.misi }}</div></div>
+                    </div>
+                </div>
+                
+                {% if show_gaji %}
+                <div class="salary-box">
+                    <small style="color:#27ae60; font-weight:bold;">GAJI PER BULAN</small><br>
+                    <span style="font-size: 2rem; font-weight: 800; color: var(--gru-dark);">Rp {{ user.gaji }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if show_moon_btn %}
+        <div class="moon-box">
+            <div class="moon-content">
+                <h2 style="margin:0; display: flex; justify-content: center; align-items: center; gap: 20px; font-size: 1.5rem; color: var(--minion-yellow);">
+                    {% static 'images/siren.gif' as siren %}
+                    <img src="{{ siren|default:'' }}" onerror="this.style.display='none'" style="width: 50px; height: auto;">
+                    TOP SECRET PROTOCOL
+                    <img src="{{ siren|default:'' }}" onerror="this.style.display='none'" style="width: 50px; height: auto;">
+                </h2>
+                <p style="color: #ddd; margin: 10px 0 20px 0;">Tekan untuk memulai misi pencurian bulan</p>
+                <a href="{% url 'curi_bulan' %}" class="moon-btn-link">CURI BULAN</a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if can_view_all %}
+        
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <div>
+                        <h3 style="margin:0; font-size: 1.2rem; color: var(--gru-dark);">Data Personil Minion</h3>
+                        <span style="font-size:0.8rem; color:#aaa;">Menampilkan {{ total_data }} data</span>
+                        
+                        {% if not is_paginated %}
+                            <span style="background: #ff4757; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; margin-left: 10px;">⚠️ MODE SIKSAAN (LOAD ALL)</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <a href="?mode=load_all" class="btn btn-red" style="background-color: #ff6b6b;" onclick="return confirm('⚠️ PERINGATAN!\n\nIni akan memuat 700.000 data sekaligus.\nBrowser Anda mungkin akan HANG/MACET.\n\nApakah Anda yakin ingin melakukan Stress Test?');">
+                            🔥 LOAD ALL (700K)
+                        </a>
+
+                        <button onclick="openFilter()" class="btn btn-dark">
+                            ⚡ FILTER LANJUTAN
+                        </button>
+                    </div>
+                </div>
+                
+                <form method="get" class="search-wrapper">
+                    <input type="text" name="search" class="search-input" value="{{ search_query }}" placeholder="🔍 Cari Nama Minion atau ID..." autocomplete="off">
+                    
+                    {% if not is_paginated %}
+                    <input type="hidden" name="mode" value="load_all">
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-blue">Cari</button>
+
+                    <div id="filterModal" class="modal-overlay">
+                        <div class="modal-content">
+                            <h2 style="margin-top:0;">🔧 Filter Data Minion</h2>
+                            <p style="color:#666;">Pilih kriteria pencarian yang diinginkan:</p>
+                            
+                            <div class="filter-section">
+                                <label class="filter-title">🏢 Divisi / Departemen</label>
+                                <div class="checkbox-group">
+                                    {% for div in opsi_divisi %}
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="divisi" value="{{ div.id }}" 
+                                            {% if div.id in selected_divisi %}checked{% endif %}>
+                                        {{ div.nama }}
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="filter-section">
+                                <label class="filter-title">🚦 Status Kerja</label>
+                                <div class="checkbox-group">
+                                    {% for st in opsi_status %}
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="status" value="{{ st }}"
+                                            {% if st in selected_status %}checked{% endif %}>
+                                        {{ st }}
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="filter-section">
+                                <label class="filter-title">🎯 Misi Saat Ini</label>
+                                <div class="checkbox-group">
+                                    {% for m in opsi_misi %}
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="misi" value="{{ m }}"
+                                            {% if m in selected_misi %}checked{% endif %}>
+                                        {{ m }}
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                                <button type="button" onclick="closeFilter()" class="btn btn-red">Tutup</button>
+                                <button type="submit" class="btn btn-blue">Terapkan Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Divisi</th>
+                                <th>Misi</th>
+                                {% if show_status %}<th>Status</th>{% endif %}
+                                {% if show_gaji %}<th>Gaji</th>{% endif %}
+                                {% if show_aksi %}<th>Panel Kontrol</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in minions %}
+                            <tr>
+                                <td><span style="font-family: monospace; font-weight: bold; color: var(--action-blue);">#{{ m.nip }}</span></td>
+                                <td style="font-weight: 600;">{{ m.first_name }}</td>
+                                <td>{{ m.departemen.nama }}</td>
+                                <td><span style="font-style: italic; color: #666;">{{ m.misi }}</span></td>
+                                
+                                {% if show_status %}
+                                <td>
+                                    {% if m.status_kerja == 'BEKERJA' %}
+                                        <span class="status-badge status-active">Bekerja</span>
+                                    {% elif m.status_kerja == 'LIBUR' %}
+                                        <span class="status-badge status-holiday">Libur</span>
+                                    {% else %}
+                                        <span class="status-badge status-fired">Dipecat</span>
+                                    {% endif %}
+                                </td>
+                                {% endif %}
+
+                                {% if show_gaji %}
+                                <td style="font-weight: 600;">Rp {{ m.gaji }}</td>
+                                {% endif %}
+
+                                {% if show_aksi %}
+                                <td>
+                                    <a href="/status/{{ m.id }}/DIPECAT" class="btn btn-red btn-sm">Pecat</a>
+                                    <a href="/status/{{ m.id }}/LIBUR" class="btn btn-purple btn-sm">Libur</a>
+                                    <a href="/status/{{ m.id }}/BEKERJA" class="btn btn-green btn-sm">Aktif</a>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" style="text-align:center; padding: 40px; color: #999;">
+                                    <div style="font-size: 30px; margin-bottom: 10px;">📂</div>
+                                    Data tidak ditemukan.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if is_paginated %}
+                <div class="pagination">
+                    {% if minions.has_previous %}
+                        <a href="?page={{ minions.previous_page_number }}&search={{ search_query }}&{{ request.GET.urlencode }}" class="btn btn-blue" style="padding: 8px 15px; font-size: 0.8rem;">&larr; Previous</a>
+                    {% endif %}
+                    
+                    <span class="page-info">Hal {{ minions.number }}</span>
+                    
+                    {% if minions.has_next %}
+                        <a href="?page={{ minions.next_page_number }}&search={{ search_query }}&{{ request.GET.urlencode }}" class="btn btn-blue" style="padding: 8px 15px; font-size: 0.8rem;">Next &rarr;</a>
+                    {% endif %}
+                </div>
+                
+                {% else %}
+                <div style="text-align: center; margin-top: 20px; padding: 20px; background: #ffeaa7; border-radius: 10px;">
+                    <b>⚠️ PERHATIAN:</b> Anda sedang dalam mode <b>LOAD ALL</b>.<br>
+                    Semua data ditampilkan dalam satu halaman. Pagination dinonaktifkan.
+                    <br><br>
+                    <a href="?page=1" class="btn btn-green">KEMBALI KE MODE NORMAL</a>
+                </div>
+                {% endif %}
+            </div>
+
+        {% else %}
+            <div class="card" style="text-align: center; padding: 60px;">
+                <div style="font-size: 80px; margin-bottom: 20px;">🍌</div>
+                <h2 style="color: var(--gru-dark); margin:0;">Akses Terbatas!</h2>
+                <p style="color: #777; margin-top: 10px;">Anda hanya Minion biasa. Lanjutkan pekerjaan dan jangan nakal.</p>
+                <br>
+                <div style="background: #fff3cd; display: inline-block; padding: 12px 25px; border-radius: 50px; color: #856404; border: 1px solid #ffeeba;">
+                    Status Anda: <strong>{{ user.status_kerja }}</strong>
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        function openFilter() { document.getElementById('filterModal').style.display = 'flex'; }
+        function closeFilter() { document.getElementById('filterModal').style.display = 'none'; }
+        
+        window.onclick = function(event) {
+            var modal = document.getElementById('filterModal');
+            if (event.target == modal) { modal.style.display = "none"; }
+        }
+    </script>
+
+</body>
+</html>
